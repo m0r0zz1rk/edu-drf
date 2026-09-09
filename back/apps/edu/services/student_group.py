@@ -205,7 +205,7 @@ class StudentGroupService:
         return event_type, name, date_start, deadline
 
     @staticmethod
-    def get_groups_with_status(statuses: list[STUDENT_GROUP_STATUSES]) -> QuerySet:
+    def get_groups_with_status(statuses: list[type[STUDENT_GROUP_STATUSES]]) -> QuerySet:
         """
         Получение учебных групп со статусом
         :param statuses: Статусы учебной группы

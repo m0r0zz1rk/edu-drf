@@ -131,6 +131,15 @@ class EventApplicationService:
             order_by=['profile__surname', 'profile__name', 'profile__patronymic']
         )
 
+    def get_count_group_apps(self, group_id: uuid) -> int:
+        """
+        Получение количества заявок в учебной группе мероприятия
+        :param group_id: object_id учебной группы
+        :return количество заявок
+        """
+        apps = self.get_group_apps(group_id)
+        return apps.count()
+
     @staticmethod
     def get_total_apps_count() -> int:
         """

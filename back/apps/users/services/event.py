@@ -1,6 +1,9 @@
 from apps.applications.selectors.event_application import event_application_orm
+from apps.applications.services.event_application import event_application_service
 from apps.authen.services.profile import profile_service
 from apps.commons.services.ad.ad_centre import ad_centre_service
+from apps.edu.consts.student_group.statuses import STATEMENT
+from apps.edu.services.student_group import student_group_service
 from apps.users.selectors.event import events_queryset
 
 
@@ -21,6 +24,9 @@ class EventService:
         apps_group_ids = list(user_apps.values_list('group__object_id', flat=True))
         not_apps_group = group_queryset.exclude(object_id__in=apps_group_ids)
         for group in not_apps_group:
+            if group.plan_seats_number <= event_application_service.get_count_group_apps(group.object_id):
+                student_group_service.change_group_status(group.object_id, STATEMENT)
+                continue
             dep = group.iku.department_id
             if len(list(filter(lambda el: el['department_id'] == dep, res))) > 0:
                 list(filter(lambda el: el['department_id'] == dep, res))[0]['services'].append(group)
