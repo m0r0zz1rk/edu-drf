@@ -81,19 +81,19 @@ class CalendarChartThemeRemainHoursSerializer(serializers.Serializer):
         allow_null=False,
         label='object_id темы'
     )
-    lecture = serializers.IntegerField(
+    lecture = serializers.FloatField(
         min_value=0,
         label='Лекционные часы'
     )
-    practice = serializers.IntegerField(
+    practice = serializers.FloatField(
         min_value=0,
         label='Часы практики'
     )
-    trainee = serializers.IntegerField(
+    trainee = serializers.FloatField(
         min_value=0,
         label='Часы стажировки'
     )
-    individual = serializers.IntegerField(
+    individual = serializers.FloatField(
         min_value=0,
         label='Часы самостоятельной работы'
     )

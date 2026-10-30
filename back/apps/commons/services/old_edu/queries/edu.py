@@ -22,6 +22,13 @@ from apps.guides.selectors.event_type import event_type_model
 from apps.guides.selectors.profiles.student import student_profile_model
 
 
+def _to_float(value):
+    """Безопасное приведение значения часов к float (None/Decimal -> float)."""
+    if value is None:
+        return 0.0
+    return float(value)
+
+
 class EduData:
     """
     Класс методов для получения и сохранения данных приложения
@@ -200,11 +207,11 @@ class EduData:
                     continue
                 if exist.position == position and \
                         exist.name == chapter[1][10:].strip() and \
-                        exist.total_hours == chapter[2] and \
-                        exist.lecture_hours == chapter[3] and \
-                        exist.practice_hours == chapter[4] and \
-                        exist.trainee_hours == chapter[5] and \
-                        exist.individual_hours == chapter[6] and \
+                        _to_float(exist.total_hours) == _to_float(chapter[2]) and \
+                        _to_float(exist.lecture_hours) == _to_float(chapter[3]) and \
+                        _to_float(exist.practice_hours) == _to_float(chapter[4]) and \
+                        _to_float(exist.trainee_hours) == _to_float(chapter[5]) and \
+                        _to_float(exist.individual_hours) == _to_float(chapter[6]) and \
                         exist.control_form == chapter[7] and \
                         exist.program_id == program.object_id:
                     continue
@@ -212,11 +219,11 @@ class EduData:
                 'old_id': chapter[0],
                 'position': position,
                 'name': chapter[1][10:].strip(),
-                'total_hours': chapter[2],
-                'lecture_hours': chapter[3],
-                'practice_hours': chapter[4],
-                'trainee_hours': chapter[5],
-                'individual_hours': chapter[6],
+                'total_hours': _to_float(chapter[2]),
+                'lecture_hours': _to_float(chapter[3]),
+                'practice_hours': _to_float(chapter[4]),
+                'trainee_hours': _to_float(chapter[5]),
+                'individual_hours': _to_float(chapter[6]),
                 'control_form': chapter[7],
                 'program_id': program.object_id
             }
@@ -262,11 +269,11 @@ class EduData:
                     continue
                 if exist.position == int(theme[1][first_dot_index + 1]) and \
                         exist.name == theme[1][second_dot_index + 1:].strip() and \
-                        exist.total_hours == theme[2] and \
-                        exist.lecture_hours == theme[3] and \
-                        exist.practice_hours == theme[4] and \
-                        exist.trainee_hours == theme[5] and \
-                        exist.individual_hours == theme[6] and \
+                        _to_float(exist.total_hours) == _to_float(theme[2]) and \
+                        _to_float(exist.lecture_hours) == _to_float(theme[3]) and \
+                        _to_float(exist.practice_hours) == _to_float(theme[4]) and \
+                        _to_float(exist.trainee_hours) == _to_float(theme[5]) and \
+                        _to_float(exist.individual_hours) == _to_float(theme[6]) and \
                         exist.control_form == theme[7] and \
                         exist.chapter_id == chapter.object_id:
                     continue
@@ -274,11 +281,11 @@ class EduData:
                 'old_id': theme[0],
                 'position': int(theme[1][first_dot_index + 1]),
                 'name': theme[1][second_dot_index + 1:].strip(),
-                'total_hours': theme[2],
-                'lecture_hours': theme[3],
-                'practice_hours': theme[4],
-                'trainee_hours': theme[5],
-                'individual_hours': theme[6],
+                'total_hours': _to_float(theme[2]),
+                'lecture_hours': _to_float(theme[3]),
+                'practice_hours': _to_float(theme[4]),
+                'trainee_hours': _to_float(theme[5]),
+                'individual_hours': _to_float(theme[6]),
                 'control_form': theme[7],
                 'chapter_id': chapter.object_id
             }

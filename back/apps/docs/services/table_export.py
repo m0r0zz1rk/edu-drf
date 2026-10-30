@@ -1,5 +1,5 @@
 from django.db.models import QuerySet, ManyToOneRel, ManyToManyRel, OneToOneRel, CharField, TextField, IntegerField, \
-    PositiveIntegerField, EmailField, DateField, DateTimeField, ForeignKey, BooleanField
+    PositiveIntegerField, FloatField, EmailField, DateField, DateTimeField, ForeignKey, BooleanField
 from django.db.models.fields.related import ManyToManyField
 from django.http import HttpResponse
 from openpyxl import Workbook
@@ -103,6 +103,7 @@ class TableExport:
             TextField: lambda v: v,
             IntegerField: lambda v: v,
             PositiveIntegerField: lambda v: v,
+            FloatField: lambda v: int(v) if float(v).is_integer() else v,
             EmailField: lambda v: v,
             BooleanField: lambda v: 'М' if v else 'Ж' if field.name == 'sex' else '+' if v else '-',
             DateField: lambda v: v.strftime('%d.%m.%Y'),

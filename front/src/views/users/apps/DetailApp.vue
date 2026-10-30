@@ -271,7 +271,8 @@ export default {
         showAlert('error', 'Проверка заявки', 'Выберите муниципальное образование')
         return false
       }
-      if (this.app.oo_id === null && this.app.oo_new === '' && ['', '-'].includes(this.app.oo_name)) {
+      const ooIsEmpty = !this.app.oo_id && (this.app.oo_new ?? '').trim() === ''
+      if (ooIsEmpty) {
         showAlert('error', 'Проверка заявки', 'Выберите/введите образовательную организацию')
         return false
       }

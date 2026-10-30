@@ -1,5 +1,7 @@
 <template>
   <div class="login-background-img adaptive-login-background-img"></div>
+  <div class="login-content">
+  <img src="../assets/img/app-bar-logo.png" alt="Логотип организации" class="login-logo adaptive-login-logo">
   <v-card class="login-card adaptive-login-card" variant="outlined">
 
     <v-card-title class="login-card-title">АИС "Учебный центр". Вход</v-card-title>
@@ -139,6 +141,7 @@
       </v-tabs-window>
     </v-card-text>
   </v-card>
+  </div>
 
   <CokoDialog ref="passwordResetDialog" :cardActions="true">
     <template v-slot:title>Сброс пароля</template>
@@ -353,20 +356,37 @@ export default {
 
 <style scoped>
   .login-background-img {
-    opacity: 50%;
-    background-image: url('../assets/img/login.jpg');
-    position: absolute;
+    position: fixed;
+    top: 0;
     left: 0;
-    bottom: 0;
     width: 100vw;
     height: 100vh;
-    background-position: left bottom;
-    background-repeat: no-repeat;
+    background-color: white;
+    z-index: -1;
+  }
+
+  .login-content {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+  }
+
+  .login-logo {
+    width: 300px;
+    height: 300px;
+    display: block;
+    flex-shrink: 0;
   }
 
   .login-card {
-    position: absolute;
-    vertical-align: middle;
+    flex-shrink: 0;
+    top: auto;
+    right: auto;
   }
 
   .login-card-text {
@@ -392,6 +412,26 @@ export default {
 
   .login-button {
     margin: 0 auto;
+  }
+
+  @media (max-width: 960px) {
+    .login-logo {
+      display: none;
+    }
+    .login-content {
+      height: 100vh;
+      height: 100dvh;
+    }
+    .login-card {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+    }
+    .login-card-text {
+      height: calc(100vh - 48px);
+      height: calc(100dvh - 48px);
+      overflow-y: auto;
+    }
   }
 
 </style>

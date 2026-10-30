@@ -52,7 +52,7 @@
               :loading="tableLoading"
               loading-text="Подождите, идет загрузка данных..."
               hide-default-footer
-              :disable-pagination="true"
+              :items-per-page="-1"
       >
 
           <template v-slot:headers="{ columns, isSorted, getSortIcon, toggleSort }">
@@ -658,6 +658,7 @@ export default {
           "individual_hours": 0,
           "control_form": ""
         })
+        console.log('chapters: ', this.chapters)
     },
     // Добавление новой темы раздела
     addTheme(chapter_id) {

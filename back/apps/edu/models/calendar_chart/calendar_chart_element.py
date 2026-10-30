@@ -17,19 +17,24 @@ class CalendarChartElement(BaseTable):
         blank=False,
         verbose_name='Наименование модуля (раздела)'
     )
-    total_hours = models.PositiveIntegerField(
+    total_hours = models.FloatField(
+        validators=[MinValueValidator(0),],
         verbose_name='Общее количество часов'
     )
-    lecture_hours = models.PositiveIntegerField(
+    lecture_hours = models.FloatField(
+        validators=[MinValueValidator(0),],
         verbose_name='Количество лекционных часов'
     )
-    practice_hours = models.PositiveIntegerField(
+    practice_hours = models.FloatField(
+        validators=[MinValueValidator(0),],
         verbose_name='Количество часов практики'
     )
-    trainee_hours = models.PositiveIntegerField(
+    trainee_hours = models.FloatField(
+        validators=[MinValueValidator(0),],
         verbose_name='Количество часов стажировок'
     )
-    individual_hours = models.PositiveIntegerField(
+    individual_hours = models.FloatField(
+        validators=[MinValueValidator(0),],
         verbose_name='Количество часов самостоятельной работы'
     )
     control_form = models.CharField(

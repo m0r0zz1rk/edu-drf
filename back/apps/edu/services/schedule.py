@@ -230,7 +230,9 @@ class ScheduleService:
         for day in schedule:
             for lesson in day['lessons']:
                 if lesson['kug_theme_id'] == theme['theme_id']:
-                    remain_hours[lesson['type']] -= 1
+                    # Часы могут быть дробными (FloatField), занятие списывает 1 академический час.
+                    # Округление до сотых убирает хвост двоичной арифметики (12.3 - 1 = 11.299999999999999)
+                    remain_hours[lesson['type']] = round(remain_hours[lesson['type']] - 1, 2)
         return remain_hours
 
     def validate_day_info(self, day_info_object: dict):
