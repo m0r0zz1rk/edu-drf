@@ -47,6 +47,8 @@ class EducationServiceService:
                 return service.date_start.strftime('%d.%m.%Y')
             elif info == 'date_end':
                 return service.date_end.strftime('%d.%m.%Y')
+            elif info == 'program_id':
+                return service.program_id
             else:
                 return service.program.name
         return None

@@ -2,6 +2,7 @@ import datetime
 import uuid
 from datetime import timedelta
 from datetime import datetime as dt
+from typing import Any
 
 from django.db.models import QuerySet
 
@@ -329,8 +330,17 @@ class ScheduleService:
         Получение QuerySet с занятиями группы
         :return:
         """
+        filter_by: dict[str, Any] = {
+            'group_id': self.__group.object_id,
+        }
+        if self.__group.ou:
+            filter_by['date__gte'] = self.__group.ou.date_start
+            filter_by['date__lte'] = self.__group.ou.date_end
+        else:
+            filter_by['date__gte'] = self.__group.iku.date_start
+            filter_by['date__lte'] = self.__group.iku.date_end
         return schedule_orm.get_filter_records(
-            filter_by={'group_id': self.__group.object_id},
+            filter_by=filter_by,
             order_by=['date', 'time_start']
         )
 

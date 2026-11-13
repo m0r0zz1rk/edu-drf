@@ -21,6 +21,7 @@ from apps.edu.consts.student_group.statuses import STUDENT_GROUP_STATUSES
 from apps.edu.exceptions.student_group.generate_code_error import GenerateCodeError
 from apps.edu.selectors.student_group import student_group_model, student_group_orm
 from apps.edu.services.planning_parameter import planning_parameter_service
+from apps.edu.services.program import ProgramService
 from apps.edu.services.service.education_service import EducationServiceService, education_service_service
 from apps.edu.services.service.information_service import InformationServiceService, information_service_service
 
@@ -87,10 +88,13 @@ class StudentGroupService:
                 month = '0' + month
             code = short_name
             service_count = EducationServiceService.service_count(department, date_start)
-            type_sign = 'ПК'
             if service_type != 'ou':
                 service_count = InformationServiceService.service_count(department, date_start)
                 type_sign = 'С'
+            else:
+                program_id = education_service_service.get_info_by_service('object_id', service_id, 'program_id')
+                print("program_id: ", program_id)
+                type_sign = ProgramService.get_program_type_literal(program_id)
             code += f'-{type_sign}{str(service_count+1)}' if service_count != 0 else f'-{type_sign}1'
             code += f'-{month}-{year[2:]}'
             groups = student_group_orm.get_filter_records(filter_by={'code': code})

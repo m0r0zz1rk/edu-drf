@@ -1,6 +1,6 @@
 import uuid
 from random import randint
-from typing import Optional
+from typing import Optional, Literal
 
 from apps.authen.services.profile import ProfileService
 from apps.commons.services.ad.ad_centre import AdCentreService, ad_centre_service
@@ -27,6 +27,21 @@ class ProgramService:
             return program is not None
         except Exception:
             return False
+
+    @staticmethod
+    def get_program_type_literal(program_id: uuid.UUID) -> Literal["ПК", "ПП"]:
+        """
+        Получение литерала для обозначения типа ДПП
+        (используется при генерации кода группы)
+        :param program_id - идентификатор ДПП
+        :return ПК - повышение квалификации, ПП - профессиональная переподготовка
+        """
+        try:
+            find = {"object_id": program_id}
+            program = program_orm.get_one_record_or_none(filter_by=find)
+            return "ПК" if program.type == "Повышение квалификации" else "ПП"
+        except Exception:
+            return "ПК"
 
     def get_program(self, attribute_name: str, value: str) -> Optional[program_model]:
         """
