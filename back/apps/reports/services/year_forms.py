@@ -78,11 +78,10 @@ class YearFormsReport:
         """
         index = 1
         for common_cell in self.common_cells.keys():
-            if index == 12 and self.service_type == 'ou':
-                for ou_index, ou_cell in enumerate(self.ou_cells, start=12):
+            if index == 13 and self.service_type == 'ou':
+                for ou_index, ou_cell in enumerate(self.ou_cells, start=13):
                     ws.cell(row=1, column=ou_index).value = ou_cell
                 index += len(self.ou_cells)
-                continue
             ws.cell(row=1, column=index).value = common_cell
             index += 1
 
@@ -134,11 +133,10 @@ class YearFormsReport:
             for app in apps:
                 index = 1
                 for common_value in self.common_cells.values():
-                    if index == 12 and self.service_type == 'ou':
-                        for ou_index, ou_value in enumerate(self.ou_cells.values(), start=12):
+                    if index == 13 and self.service_type == 'ou':
+                        for ou_index, ou_value in enumerate(self.ou_cells.values(), start=13):
                             ws.cell(row=row, column=ou_index).value = self._get_cell_value(app, ou_value)
                         index += len(self.ou_cells)
-                        continue
                     ws.cell(row=row, column=index).value = self._get_cell_value(app, common_value)
                     index += 1
                 row += 1
