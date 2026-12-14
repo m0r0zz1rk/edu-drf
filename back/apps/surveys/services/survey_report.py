@@ -1,3 +1,6 @@
+import datetime
+from typing import Optional
+
 from django.db.models import Q
 from openpyxl import Workbook
 from openpyxl.chart import BarChart, Reference
@@ -7,6 +10,7 @@ from openpyxl.worksheet.worksheet import Worksheet
 
 from apps.docs.utils.excel_utils import set_font_bold, set_cell_border
 from apps.edu.consts.student_group.type import EDU, INFO
+from apps.edu.models import StudentGroup
 from apps.edu.services.student_group import student_group_service
 from apps.surveys.selectors.student_answer import student_answer_orm
 from apps.surveys.services.survey import survey_service
@@ -20,17 +24,20 @@ class SurveyReportService:
     # Последняя занятая строка в листе
     last_row = 0
 
+    # Года с измененным алгоритмом поиска (перенос данных из старой БД)
+    REPAIR_YEARS: list[int] = [2023, 2024, 2025]
+
     def __init__(self, report_parameters: dict):
         """
         Инициализация класса - фиксаци ID опроса и параметров отчета
         :param report_parameters: параметры отчета
         """
-        self.survey = survey_service.get_survey('object_id', report_parameters.get('survey_id'))
-        self.report_type = report_parameters.get('type')
-        self.service_type = report_parameters.get('service_type')
-        self.group = student_group_service.get_student_group('object_id', report_parameters.get('group_id'))
-        self.start_period = report_parameters.get('start_period')
-        self.end_period = report_parameters.get('end_period')
+        self.survey: str = survey_service.get_survey('object_id', report_parameters.get('survey_id'))
+        self.report_type: str = report_parameters.get('type', 'group')
+        self.service_type: str = report_parameters.get('service_type', 'ou')
+        self.group: Optional[StudentGroup] = student_group_service.get_student_group('object_id', report_parameters.get('group_id'))
+        self.start_period: datetime.date = report_parameters.get('start_period', datetime.date.today())
+        self.end_period: datetime.date = report_parameters.get('end_period', datetime.date.today())
 
     def _fill_main_info(self, wb: Workbook) -> Worksheet:
         """
@@ -106,9 +113,26 @@ class SurveyReportService:
                     answers_records = answers_records.filter(group_type=EDU)
                 else:
                     answers_records = answers_records.filter(group_type=INFO)
-                answers_records = answers_records.filter(
-                    Q(date_create__gte=self.start_period) & Q(date_create__lte=self.end_period)
-                )
+                if self.start_period.year in self.REPAIR_YEARS or \
+                        self.end_period.year in self.REPAIR_YEARS:
+                    codes: set[str] = (
+                        student_group_service.get_group_codes_by_year(self.start_period.year) |
+                        student_group_service.get_group_codes_by_year(self.end_period.year)
+                    )
+                    # Год отфильтрован по коду группы, поэтому здесь ограничиваем только месяцами.
+                    # Период может переходить через год (например ноябрь - март), тогда диапазон
+                    # месяцев становится кольцевым и BETWEEN его не выражает
+                    start_month, end_month = self.start_period.month, self.end_period.month
+                    if start_month <= end_month:
+                        months_filter = Q(date_create__month__range=(start_month, end_month))
+                    else:
+                        months_filter = (Q(date_create__month__gte=start_month) |
+                                         Q(date_create__month__lte=end_month))
+                    answers_records = answers_records.filter(Q(group_code__in=codes) & months_filter)
+                else:
+                    answers_records = answers_records.filter(
+                        Q(date_create__gte=self.start_period) & Q(date_create__lte=self.end_period)
+                    )
         questions = [rec.get('question') for rec in answers_records.values('question').distinct()]
         statistics = {}
         for column_index, question in enumerate(questions, start=1):
@@ -117,16 +141,29 @@ class SurveyReportService:
             set_font_bold(cell)
             set_cell_border(cell)
             cell.value = question
-            question_answers = answers_records.filter(question=question).order_by('-object_id')
-            for row_index, q_answer in enumerate(question_answers, start=1):
+            # Ответы на вопрос вычитываем один раз и сразу пишем в лист (раньше на каждую
+            # строку выполнялось два дополнительных запроса COUNT на тот же набор данных)
+            question_answers = (
+                answers_records
+                .filter(question=question)
+                .order_by('-object_id')
+                .values_list('answer', flat=True)
+                .iterator(chunk_size=2000)
+            )
+            answers_count: dict[str, int] = {}
+            total_answers = 0
+            for row_index, answer in enumerate(question_answers, start=1):
                 cell = ws.cell(row=5 + row_index, column=column_index)
                 set_cell_border(cell)
-                cell.value = q_answer.answer
+                cell.value = answer
                 # Количество таких же ответов на вопрос
-                answer_count = question_answers.filter(answer=q_answer.answer).count()
-                # Запись процентного соотношения в статистику
-                statistics[question][q_answer.answer] = answer_count / question_answers.count()
+                answers_count[answer] = answers_count.get(answer, 0) + 1
+                total_answers = row_index
                 self.last_row = 5 + row_index
+            # Запись процентного соотношения в статистику
+            # (порядок ключей - по первому появлению ответа, как и раньше)
+            for answer, answer_count in answers_count.items():
+                statistics[question][answer] = answer_count / total_answers
         return statistics
 
     @staticmethod

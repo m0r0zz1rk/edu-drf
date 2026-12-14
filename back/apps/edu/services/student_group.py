@@ -9,7 +9,6 @@ from pandas._libs.tslibs.offsets import BDay
 
 from apps.authen.services.profile import profile_service
 from apps.commons.utils.data_types.string import string_utils
-from apps.commons.utils.django.settings import settings_utils
 from apps.docs.selectors.student_group_offer import student_group_offer_orm
 from apps.docs.services.student_group.excel.certificates_list import CertificatesList
 from apps.edu.consts.planning_parameters import PlanningParameters
@@ -19,11 +18,15 @@ from apps.edu.consts.student_group.doc_types import STUDENT_GROUP_DOC_TYPES, FOR
     CERTIFICATES_LIST, DRAFTS
 from apps.edu.consts.student_group.statuses import STUDENT_GROUP_STATUSES
 from apps.edu.exceptions.student_group.generate_code_error import GenerateCodeError
+from apps.edu.models import StudentGroup
 from apps.edu.selectors.student_group import student_group_model, student_group_orm
 from apps.edu.services.planning_parameter import planning_parameter_service
 from apps.edu.services.program import ProgramService
 from apps.edu.services.service.education_service import EducationServiceService, education_service_service
 from apps.edu.services.service.information_service import InformationServiceService, information_service_service
+
+# Год в шифре учебной группы: "-<месяц>-<год>", после года может идти любой текст
+GROUP_CODE_YEAR_RE = re.compile(r'-(?:0?[1-9]|1[0-2])-(?P<year>\d{4}|\d{2})(?!\d)')
 
 
 class StudentGroupService:
@@ -41,7 +44,15 @@ class StudentGroupService:
         group = student_group_orm.get_one_record_or_none(filter_by=find)
         return group is not None
 
-    def get_student_group(self, attribute_name: str, value: str) -> Optional[student_group_model]:
+    @staticmethod
+    def get_all_groups() -> QuerySet[StudentGroup]:
+        """
+        Получение списка всех учебных групп из БД
+        :return: QuerySet со всеми учебными группами
+        """
+        return student_group_orm.get_filter_records()
+
+    def get_student_group(self, attribute_name: str, value: str) -> Optional[StudentGroup]:
         """
         Получение объекта учебной группы
         :param attribute_name: атрибута модели StudentGroup
@@ -209,7 +220,7 @@ class StudentGroupService:
         return event_type, name, date_start, deadline
 
     @staticmethod
-    def get_groups_with_status(statuses: list[type[STUDENT_GROUP_STATUSES]]) -> QuerySet:
+    def get_groups_with_status(statuses: list[StudentGroup]) -> QuerySet:
         """
         Получение учебных групп со статусом
         :param statuses: Статусы учебной группы
@@ -256,6 +267,43 @@ class StudentGroupService:
         if not group:
             return False
         return group.curator_id == profile_id
+
+    @staticmethod
+    def get_group_year(code: str) -> Optional[int]:
+        """
+        Получение года учебной группы из её шифра.
+        Шифр имеет вид <центр>-<тип и номер>-<месяц>-<год><произвольный текст>,
+        например ЦСАРО-ПК13-11-26. После года может идти любой текст, поэтому ищем
+        последнюю в шифре пару "-<месяц>-<год>" и берем из неё год.
+        :param code: шифр учебной группы (StudentGroup.code)
+        :return: год в формате YYYY или None, если год в шифре не найден
+        """
+        if not code:
+            return None
+        years = GROUP_CODE_YEAR_RE.findall(code)
+        if not years:
+            return None
+        year_code = years[-1]
+        if len(year_code) == 2:
+            return 2000 + int(year_code)
+        return int(year_code)
+
+    def get_group_codes_by_year(self, year: int) -> set[str]:
+        """
+        Получение множества кодов учебных групп, которые попадают под заданный год
+        ориентируемся на крайние два числа в коде группы - они и означают год
+        :param year: запрашиваемый год (можно как 2026, так и 26)
+        :result: Множество кодов учебных групп
+        """
+        if year < 100:
+            year += 2000
+        groups: QuerySet[StudentGroup] = self.get_all_groups()
+        return {
+            group.code
+            for group in groups
+            if self.get_group_year(group.code) == year
+        }
+
 
 
 student_group_service = StudentGroupService()
